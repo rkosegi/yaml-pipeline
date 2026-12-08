@@ -32,4 +32,4 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
-    uses: rkosegi/github-workflows/.github/workflows/gh-pages.yaml@9c2fa7903f12c13f9d0d391583de72f671bc8d9a # v0.0.13
+    uses: rkosegi/github-workflows/.github/workflows/gh-pages.yaml@61c3150589f9b21006ec95eb4e1c847e11422d4f # v0.0.18
