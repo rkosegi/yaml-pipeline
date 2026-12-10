@@ -14,7 +14,7 @@
 
 module github.com/rkosegi/yaml-pipeline
 
-go 1.27.0
+go 1.27.4
 
 tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 
@@ -25,7 +25,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/gookit/color v1.6.3
 	github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf
-	github.com/kaptinlin/jsonschema v0.9.11
+	github.com/kaptinlin/jsonschema v0.9.12
 	github.com/otiai10/copy v1.14.1
 	github.com/rkosegi/slog-config v0.0.2
 	github.com/rkosegi/yaml-toolkit v1.0.70
