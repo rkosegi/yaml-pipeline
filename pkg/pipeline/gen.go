@@ -59,6 +59,7 @@ const (
 
 // Defines values for ParseTextAs.
 const (
+	ParseTextAsBool    ParseTextAs = "bool"
 	ParseTextAsFloat64 ParseTextAs = "float64"
 	ParseTextAsInt64   ParseTextAs = "int64"
 	ParseTextAsNone    ParseTextAs = "none"
@@ -645,6 +646,7 @@ type ParseContentMode string
 //   - yaml - parse text as a YAML source into dom.Node
 //   - float64 - parse text as float64 number into dom.Leaf
 //   - int64 - parse text as int64 number into dom.Leaf
+//   - bool - parse text as boolean into dom.Leaf
 type ParseTextAs string
 
 // PatchOpSpec PatchOp performs RFC6902-style patch on global data document.
@@ -726,6 +728,7 @@ type TemplateOpSpec struct {
 	//  * yaml - parse text as a YAML source into dom.Node
 	//  * float64 - parse text as float64 number into dom.Leaf
 	//  * int64 - parse text as int64 number into dom.Leaf
+	//  * bool - parse text as boolean into dom.Leaf
 	ParseAs *ParseTextAs `json:"parseAs,omitempty" yaml:"parseAs,omitempty"`
 
 	// Path Path within global data tree where to set result at
