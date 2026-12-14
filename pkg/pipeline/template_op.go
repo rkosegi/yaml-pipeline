@@ -76,6 +76,12 @@ func (ts *TemplateOpSpec) Do(ctx ActionContext) error {
 		} else {
 			node = dom.LeafNode(x)
 		}
+	case ParseTextAsBool:
+		var x bool
+		if x, err = strconv.ParseBool(val); err != nil {
+			return errWithInfo(err, "template/ParseTextAsBool")
+		}
+		node = dom.LeafNode(x)
 	default:
 		return fmt.Errorf("unknown ParseAs mode: %v", *ts.ParseAs)
 	}
