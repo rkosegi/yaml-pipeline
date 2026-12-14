@@ -953,12 +953,13 @@
       "type": "string"
     },
     "parseTextAs": {
-      "description": "ParseTextAs defines how to parse text.\n * none - do not parse, it's just a text (dom.Leaf)\n * yaml - parse text as a YAML source into dom.Node\n * float64 - parse text as float64 number into dom.Leaf\n * int64 - parse text as int64 number into dom.Leaf\n",
+      "description": "ParseTextAs defines how to parse text.\n * none - do not parse, it's just a text (dom.Leaf)\n * yaml - parse text as a YAML source into dom.Node\n * float64 - parse text as float64 number into dom.Leaf\n * int64 - parse text as int64 number into dom.Leaf\n * bool - parse text as boolean into dom.Leaf\n",
       "enum": [
         "none",
         "yaml",
         "float64",
-        "int64"
+        "int64",
+        "bool"
       ],
       "type": "string"
     },

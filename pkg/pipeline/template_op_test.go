@@ -192,6 +192,43 @@ func TestExecuteTemplateOpAsInt64(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestExecuteTemplateOpAsBool(t *testing.T) {
+	var (
+		gd  dom.ContainerBuilder
+		ts  *TemplateOpSpec
+		err error
+	)
+	gd = dom.ContainerNode()
+	ts = &TemplateOpSpec{
+		ParseAs: new(ParseTextAsBool),
+	}
+	for _, testCase := range []struct {
+		b bool
+		s string
+	}{
+		{true, "true"}, {false, "false"},
+	} {
+		t.Run(testCase.s, func(t *testing.T) {
+			ts.Template = makeUntemplatedVal(testCase.s)
+			ts.Path = &ValOrRef{Val: "Out"}
+			err = New(WithData(gd)).Execute(ts)
+			assert.NoError(t, err)
+			assert.Equal(t, testCase.b, gd.Child("Out").AsLeaf().Value())
+		})
+
+	}
+	t.Run("error", func(t *testing.T) {
+		gd.AddValue("X", dom.LeafNode("Ou"))
+		ts = &TemplateOpSpec{
+			Template: makeUntemplatedVal(`thisIsNotABool`),
+			Path:     &ValOrRef{Val: "Out"},
+			ParseAs:  new(ParseTextAsBool),
+		}
+		err = New(WithData(gd)).Execute(ts)
+		assert.Error(t, err)
+	})
+}
+
 func TestTemplateOpRef(t *testing.T) {
 	var err error
 	gd := dom.ContainerNode().Set(pp.MustParse("templates.myTemplate1"), dom.LeafNode(`
