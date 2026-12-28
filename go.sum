@@ -45,8 +45,8 @@ github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf h1:FtEj8sfIcaaB
 github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf/go.mod h1:yrqSXGoD/4EKfF26AOGzscPOgTTJcyAwM2rpixWT+t4=
 github.com/kaptinlin/jsonpointer v0.4.28 h1:PyxOfdml9PGpxQz+JnNLGsyzQ+Rnm+OVNTGcgbVLqgg=
 github.com/kaptinlin/jsonpointer v0.4.28/go.mod h1:JzeIDw1+60bryzOFea9P3zjKg8pfJHd+UIA/zfZ70x8=
-github.com/kaptinlin/jsonschema v0.9.14 h1:PaVwv1wcje07fgduavtPQJV7cegVPDsPrsPkX8//K1w=
-github.com/kaptinlin/jsonschema v0.9.14/go.mod h1:BEqT4qBVDkOxywa+azGH5W15130PtRKAVpyGoNoPx3s=
+github.com/kaptinlin/jsonschema v0.9.15 h1:aZU/D2c2UvpDMngWFBaV7uDiQjQLNUzxVS68+ZSFR0s=
+github.com/kaptinlin/jsonschema v0.9.15/go.mod h1:tk6hAtHqk6YRcs/ieYcnsSkgOhL56pxRDsBS6DH8K/U=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=
