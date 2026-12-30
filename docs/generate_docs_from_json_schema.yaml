@@ -16,7 +16,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rkosegi/yaml-pipeline/refs/heads/main/schemas/pipeline.json
 vars:
   inputFile: schemas/pipeline.json
-  outputDir: docs
+  outputFile: docs/ops.md
 steps:
   010-load-input-file:
     order: 10
@@ -24,12 +24,17 @@ steps:
       file: '{{ .vars.inputFile }}'
       mode: json
       path: work.input
-  010-set-temp-vars:
-    order: 10
-    set:
-      path: work
-      data:
-        temp: ""
+  012-load-schema:
+    order: 12
+    jsonSchema:
+      file: '{{ .vars.inputFile }}'
+      storeTo: schema
+  013-dump:
+    order: 13
+    export:
+      file: .cache/debug.yaml
+      format: yaml
+    when: '{{ eq ( env "DEBUG" ) "true" }}'
   # get ops names and sort then alphanumerically, just to have deterministic order
   015-filter-schema-objects:
     order: 15
@@ -67,8 +72,14 @@ steps:
               template: |
                 {{- $op := .forEach }}
                   {{- printf "%s\n" ($.work.temp | default "") }}
-                  {{- $spec := get .work.ops $op }}
+                  {{- $spec := get (get .schema "$defs") $op }}
+
                 <h1>{{ $op | replace "OpSpec" "" }}</h1>
+
+                  {{- if (get $spec "deprecated") }}
+
+                  ⚠️ Deprecated: {{ get $spec "x-deprecated-reason" }}
+                  {{- end }}
 
                   {{ printf "%s\n" $spec.description }}
 
@@ -81,12 +92,12 @@ steps:
 
                   {{- with $spec.examples }}
                 <h3>Examples</h3>
-                  {{- range . }}
-                  {{ printf "- %s" .description }}
-                  {{ printf "```yaml" -}}
-                  {{ .content | toYaml | nindent 2 }}
-                  {{ printf "```\n" }}
-                  {{- end }}
+                {{ range . }}
+                {{ printf "- %s" .description }}
+                {{ printf "\n```yaml" }}
+                {{ .content | toYaml | indent 2 }}
+                {{ printf "```\n" }}
+                {{- end }}
                 {{- end }}
               path: work.temp
               trim: true
@@ -101,5 +112,5 @@ steps:
     order: 30
     export:
       path: work.output
-      file: docs/ops.md
+      file: '{{ .vars.outputFile }}'
       format: text
