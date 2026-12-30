@@ -85,6 +85,7 @@
           "description": "Operations to perform"
         }
       ],
+      "description": "Action specification",
       "properties": {
         "steps": {
           "additionalProperties": {
@@ -97,6 +98,30 @@
     },
     "callOpSpec": {
       "description": "Call is used to invoke named action, previously defined using DefineOp",
+      "examples": [
+        {
+          "content": {
+            "call": {
+              "args": {
+                "recipient": "ops@acme.tld",
+                "subject": "Build {{ .build.id }} finished"
+              },
+              "name": "notify"
+            }
+          },
+          "description": "Invoke callable \"notify\" (registered using define), arguments are templated and made available to it under \"args\""
+        },
+        {
+          "content": {
+            "call": {
+              "argsFrom": "jobs.current",
+              "argsPath": "job",
+              "name": "process-job"
+            }
+          },
+          "description": "Invoke callable \"process-job\" with arguments taken from data tree at \"jobs.current\", callable will see them under \"job\" instead of default \"args\""
+        }
+      ],
       "properties": {
         "args": {
           "additionalProperties": true,
@@ -125,6 +150,21 @@
     "defineOpSpec": {
       "additionalProperties": false,
       "description": "DefineOp can be used to define the ActionSpec and later recall it by name via CallOp.\nAttempt to define name that was defined before will result in an error.",
+      "examples": [
+        {
+          "content": {
+            "define": {
+              "action": {
+                "log": {
+                  "message": "Notifying {{ .args.recipient }}: {{ .args.subject }}"
+                }
+              },
+              "name": "notify"
+            }
+          },
+          "description": "Define reusable action \"notify\" that can be later invoked using call, arguments passed by caller are available under \"args\""
+        }
+      ],
       "properties": {
         "action": {
           "$ref": "#/$defs/actionSpec"
@@ -153,6 +193,24 @@
     "envOpSpec": {
       "additionalProperties": false,
       "description": "This op is used to import OS environment variables into data",
+      "examples": [
+        {
+          "content": {
+            "env": {}
+          },
+          "description": "Import all OS environment variables into \"Env\" container in the root of data"
+        },
+        {
+          "content": {
+            "env": {
+              "exclude": "^APP_SECRET",
+              "include": "^APP_",
+              "path": "config"
+            }
+          },
+          "description": "Import only variables starting with \"APP_\", except secrets, into \"config.Env\""
+        }
+      ],
       "properties": {
         "exclude": {
           "description": "Optional regexp which defines what to exclude.\nOnly item names NOT matching this regexp are added into data document.\nExclusion is considered after inclusion regexp is processed.",
@@ -182,6 +240,46 @@
     "execOpSpec": {
       "additionalProperties": false,
       "description": "Executes external program using OS's exec",
+      "examples": [
+        {
+          "content": {
+            "exec": {
+              "args": [
+                "rev-parse",
+                "--short",
+                "HEAD"
+              ],
+              "program": "git",
+              "stdout": {
+                "tree": "git.commit"
+              }
+            }
+          },
+          "description": "Get short hash of current git commit and capture it into data tree at \"git.commit\""
+        },
+        {
+          "content": {
+            "exec": {
+              "args": [
+                "build"
+              ],
+              "dir": "/src/app",
+              "program": "make",
+              "saveExitCodeTo": "build.exitCode",
+              "stderr": {
+                "append": true,
+                "file": "build-errors.log"
+              },
+              "stdout": "build.log",
+              "validExitCodes": [
+                0,
+                2
+              ]
+            }
+          },
+          "description": "Run build in given directory, write stdout to file, append stderr to another file, treat exit code 2 as success and store actual exit code into data tree"
+        }
+      ],
       "properties": {
         "args": {
           "description": "Optional arguments for program",
@@ -227,6 +325,37 @@
     "exportOpSpec": {
       "additionalProperties": false,
       "description": "Exports data in desired format from the data tree",
+      "examples": [
+        {
+          "content": {
+            "export": {
+              "file": "out/config.json",
+              "format": "json",
+              "path": "config"
+            }
+          },
+          "description": "Export container at \"config\" into JSON file"
+        },
+        {
+          "content": {
+            "export": {
+              "file": "out/data.yaml",
+              "format": "yaml"
+            }
+          },
+          "description": "Export whole data tree into YAML file"
+        },
+        {
+          "content": {
+            "export": {
+              "file": "out/VERSION",
+              "format": "text",
+              "path": "build.version"
+            }
+          },
+          "description": "Export leaf value at \"build.version\" as plain text"
+        }
+      ],
       "properties": {
         "file": {
           "description": "File to export data onto",
@@ -251,6 +380,20 @@
     "extOpSpec": {
       "additionalProperties": false,
       "description": "ExtOp invokes extension function, previously registered with runtime",
+      "examples": [
+        {
+          "content": {
+            "ext": {
+              "args": {
+                "channel": "#builds",
+                "text": "Build finished"
+              },
+              "function": "slack-notify"
+            }
+          },
+          "description": "Invoke extension function \"slack-notify\" that was registered with runtime by the host application"
+        }
+      ],
       "properties": {
         "args": {
           "additionalProperties": true,
@@ -271,6 +414,56 @@
     "forEachOpSpec": {
       "additionalProperties": false,
       "description": "ForEachOp can be used to repeat actions over list of items.\nThose items could be\n * files specified by globbing pattern\n * result of query from data tree (list values)\n * specified strings",
+      "examples": [
+        {
+          "content": {
+            "forEach": {
+              "action": {
+                "import": {
+                  "file": "{{ .forEach }}",
+                  "mode": "yaml",
+                  "path": "configs.{{ base .forEach | trimSuffix \".yaml\" }}"
+                }
+              },
+              "glob": "configs/*.yaml"
+            }
+          },
+          "description": "Import every YAML file from \"configs\" directory, each under its own key derived from file name"
+        },
+        {
+          "content": {
+            "forEach": {
+              "action": {
+                "export": {
+                  "file": "out/{{ .env }}.yaml",
+                  "format": "yaml",
+                  "path": "envs.{{ .env }}"
+                }
+              },
+              "item": [
+                "dev",
+                "test",
+                "prod"
+              ],
+              "variable": "env"
+            }
+          },
+          "description": "Export data of each environment into separate file, using custom variable name \"env\""
+        },
+        {
+          "content": {
+            "forEach": {
+              "action": {
+                "log": {
+                  "message": "Server: {{ .forEach }}"
+                }
+              },
+              "query": "servers"
+            }
+          },
+          "description": "Log every item of list at \"servers\" within data tree"
+        }
+      ],
       "properties": {
         "action": {
           "$ref": "#/$defs/actionSpec",
@@ -299,7 +492,8 @@
       "required": [
         "action"
       ],
-      "type": "object"
+      "type": "object",
+      "x-doc-gen": "ops"
     },
     "html2DomLayout": {
       "description": "Layout defines how HTML-specific constructs are laid out into DOM tree.\n * default - will produce \"Value\" leaf for each text node.\n Child elements are collected into the list, if their name appears multiple times within the parent, otherwise they are regular child node.\n Attributes of element are put into container node \"Attrs\".\n Namespaces are ignored.",
@@ -310,6 +504,18 @@
     },
     "html2DomOpSpec": {
       "description": "Allow for conversion of XML/HTML source DOM tree.\nThis is now deprecated and ImportOp with XML mode should be used instead.",
+      "examples": [
+        {
+          "content": {
+            "html2dom": {
+              "from": "page",
+              "query": "//table[@id='prices']",
+              "to": "prices"
+            }
+          },
+          "description": "Parse HTML source stored as text at \"page\", select table with id \"prices\" and put it into \"prices\" (deprecated, use import with \"xml\" mode)"
+        }
+      ],
       "properties": {
         "from": {
           "description": "path within the global data to the leaf node where XML source is stored as string",
@@ -331,7 +537,8 @@
       "required": [
         "from",
         "to"
-      ]
+      ],
+      "x-doc-gen": "ops"
     },
     "httpBodyFrom": {
       "description": "Describes how to source the data locally.",
@@ -412,6 +619,25 @@
         }
       ],
       "description": "Performs a simple HTTP request.\nFor more advanced HTTP operations, one can use ExecOp with curl.\nIn particular, request/response bodies are handled fully in memory, which make this unsuitable for huge data.",
+      "examples": [
+        {
+          "content": {
+            "http": {
+              "headers": {
+                "authentication": [
+                  "{{ env \"API_TOKEN\" }}"
+                ]
+              },
+              "method": "DELETE",
+              "url": "https://api.acme.tld/hr/v1/employee/1234",
+              "validStatusCodes": [
+                204
+              ]
+            }
+          },
+          "description": "Delete employee using API endpoint, with token stored in env. variable"
+        }
+      ],
       "properties": {
         "bodyFrom": {
           "$ref": "#/$defs/httpBodyFrom",
@@ -491,6 +717,41 @@
     },
     "importOpSpec": {
       "description": "Imports data from file into data tree",
+      "examples": [
+        {
+          "content": {
+            "import": {
+              "file": "config.yaml",
+              "mode": "yaml",
+              "path": "config"
+            }
+          },
+          "description": "Import YAML file into data tree at \"config\""
+        },
+        {
+          "content": {
+            "import": {
+              "file": "VERSION",
+              "mode": "text",
+              "path": "build.version"
+            }
+          },
+          "description": "Read content of file as-is into leaf at \"build.version\""
+        },
+        {
+          "content": {
+            "import": {
+              "file": "page.html",
+              "mode": "xml",
+              "path": "page",
+              "xml": {
+                "query": "//table[@id='prices']"
+              }
+            }
+          },
+          "description": "Import HTML file and keep only table with id \"prices\""
+        }
+      ],
       "properties": {
         "file": {
           "description": "File to read data from",
@@ -537,6 +798,16 @@
     },
     "logOpSpec": {
       "description": "LogOp just logs message to logger",
+      "examples": [
+        {
+          "content": {
+            "log": {
+              "message": "Deploying version {{ .build.version }} to {{ .env }}"
+            }
+          },
+          "description": "Log message, rendered using data tree"
+        }
+      ],
       "properties": {
         "message": {
           "description": "Message to log",
@@ -551,6 +822,35 @@
     },
     "loopOpSpec": {
       "description": "LoopOp is similar to ForEach, but it also has initial and post actions",
+      "examples": [
+        {
+          "content": {
+            "loop": {
+              "action": {
+                "log": {
+                  "message": "Iteration {{ .i }}"
+                }
+              },
+              "init": {
+                "set": {
+                  "data": {
+                    "i": 0
+                  }
+                }
+              },
+              "postAction": {
+                "template": {
+                  "parseAs": "int64",
+                  "path": "i",
+                  "template": "{{ add .i 1 }}"
+                }
+              },
+              "test": "{{ lt (int .i) 3 }}"
+            }
+          },
+          "description": "Repeat action 3 times, using counter \"i\" that is initialized by init and incremented by postAction"
+        }
+      ],
       "properties": {
         "action": {
           "$ref": "#/$defs/actionSpec",
@@ -573,7 +873,8 @@
         "test",
         "action"
       ],
-      "type": "object"
+      "type": "object",
+      "x-doc-gen": "ops"
     },
     "opSpec": {
       "properties": {
@@ -620,6 +921,10 @@
         "import": {
           "$ref": "#/$defs/importOpSpec",
           "description": "Import loads content of file into data document."
+        },
+        "jsonSchema": {
+          "$ref": "#/$defs/jsonSchemaOpSpec",
+          "description": "Parse JSON schema from file into DOM"
         },
         "log": {
           "$ref": "#/$defs/logOpSpec",
@@ -1075,6 +1380,33 @@
     },
     "setOpSpec": {
       "description": "Sets the data into data tree",
+      "examples": [
+        {
+          "content": {
+            "set": {
+              "data": {
+                "host": "localhost",
+                "port": 5432
+              },
+              "path": "config.db"
+            }
+          },
+          "description": "Set static data into data tree at \"config.db\""
+        },
+        {
+          "content": {
+            "set": {
+              "data": {
+                "url": "https://{{ .env }}.acme.tld"
+              },
+              "path": "config",
+              "render": true,
+              "strategy": "merge"
+            }
+          },
+          "description": "Render data using template engine and merge it with existing content at \"config\""
+        }
+      ],
       "properties": {
         "data": {
           "additionalProperties": true,
@@ -1109,7 +1441,7 @@
       "type": "string"
     },
     "storeResultTo": {
-      "description": "Path to location within the data, where result of operation is store upon success",
+      "description": "Path to location within the data, where result of operation is stored upon success",
       "type": "string"
     },
     "streamDestination": {
@@ -1128,7 +1460,8 @@
           },
           "required": [
             "tree"
-          ]
+          ],
+          "type": "object"
         },
         {
           "properties": {
@@ -1143,12 +1476,44 @@
           },
           "required": [
             "file"
-          ]
+          ],
+          "type": "object"
         }
       ]
     },
     "switchOpSpec": {
       "description": "SwitchOp allows to choose control path based on expression value",
+      "examples": [
+        {
+          "content": {
+            "switch": {
+              "cases": {
+                "dev": {
+                  "set": {
+                    "data": {
+                      "url": "https://dev.acme.tld"
+                    }
+                  }
+                },
+                "prod": {
+                  "set": {
+                    "data": {
+                      "url": "https://acme.tld"
+                    }
+                  }
+                }
+              },
+              "default": {
+                "abort": {
+                  "message": "Unknown environment"
+                }
+              },
+              "expr": "{{ .env }}"
+            }
+          },
+          "description": "Choose URL based on environment, abort when environment is unknown"
+        }
+      ],
       "properties": {
         "cases": {
           "additionalProperties": {
@@ -1168,10 +1533,23 @@
       "required": [
         "expr",
         "cases"
-      ]
+      ],
+      "x-doc-gen": "ops"
     },
     "templateFileOpSpec": {
       "description": "TemplateFileOp can be used to render template from file and write result to output.",
+      "examples": [
+        {
+          "content": {
+            "templateFile": {
+              "file": "templates/nginx.conf.tmpl",
+              "output": "out/nginx.conf",
+              "path": "config.nginx"
+            }
+          },
+          "description": "Render template file using data at \"config.nginx\" and write result to output file"
+        }
+      ],
       "properties": {
         "file": {
           "description": "Path to file with template",
@@ -1195,6 +1573,39 @@
     },
     "templateOpSpec": {
       "description": "TemplateOp can be used to render value from data at runtime",
+      "examples": [
+        {
+          "content": {
+            "template": {
+              "path": "user.fullName",
+              "template": "{{ .user.first }} {{ .user.last }}",
+              "trim": true
+            }
+          },
+          "description": "Render value from other values in data tree and store it at \"user.fullName\""
+        },
+        {
+          "content": {
+            "template": {
+              "parseAs": "yaml",
+              "path": "deployment",
+              "template": "replicas: {{ mul .scale 2 }}\nimage: {{ .image }}\n"
+            }
+          },
+          "description": "Render YAML source and parse it into container at \"deployment\""
+        },
+        {
+          "content": {
+            "template": {
+              "path": "greeting",
+              "template": {
+                "ref": "templates.greeting"
+              }
+            }
+          },
+          "description": "Render template that is stored in data tree at \"templates.greeting\""
+        }
+      ],
       "properties": {
         "parseAs": {
           "$ref": "#/$defs/parseTextAs",

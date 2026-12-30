@@ -1,7 +1,6 @@
 # YAML pipeline
 
 [![codecov](https://codecov.io/gh/rkosegi/yaml-pipeline/graph/badge.svg?token=BG1D2QKXRE)](https://codecov.io/gh/rkosegi/yaml-pipeline)
-[![Go Report Card](https://goreportcard.com/badge/github.com/rkosegi/yaml-pipeline)](https://goreportcard.com/report/github.com/rkosegi/yaml-pipeline)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=rkosegi_yaml-pipeline&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rkosegi_yaml-pipeline)
 [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=rkosegi_yaml-pipeline&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=rkosegi_yaml-pipeline)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=rkosegi_yaml-pipeline&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=rkosegi_yaml-pipeline)
@@ -21,6 +20,13 @@ Check [examples](docs/examples.md) for more info.
 ## Generated documentation
 
 Please [check here](docs/ops.md)
+
+
+> [!TIP]
+> You can re-generate ops documentation using `yp --file docs/generate_docs_from_json_schema.yaml`
+> from root of the repository.
+>
+
 
 ## How to use it
 
