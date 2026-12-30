@@ -374,6 +374,21 @@ type ImportOpSpec struct {
 	Xml *XmlImportOptions `json:"xml,omitempty" yaml:"xml,omitempty"`
 }
 
+// JsonSchemaOpSpec Parse JSON schema from provided file and set it into global data tree at given path.
+// Schema is validated first, then it is stored in normalized form, where local references are expanded:
+//   - every "$ref" that points into the same document ("#" or "#/..." JSON pointer) is replaced by content of referenced node, chained references are followed
+//   - keywords placed next to "$ref" take precedence over those from referenced node, e.g. local "description" overrides referenced one
+//   - recursive reference is expanded once, then it is left as "$ref"
+//   - references to other documents, anchors ("#name"), unresolvable references and content of "const", "default", "enum" and "examples" are left untouched
+//   - "$defs" are preserved (and expanded as well)
+type JsonSchemaOpSpec struct {
+	// File Arbitrary file path
+	File ValOrRef `json:"file" yaml:"file"`
+
+	// StoreTo Path to location within the data, where result of operation is stored upon success
+	StoreTo ValOrRef `json:"storeTo" yaml:"storeTo"`
+}
+
 // LogOpSpec LogOp just logs message to logger
 type LogOpSpec struct {
 	// Message Message to log
@@ -433,6 +448,15 @@ type OpSpec struct {
 
 	// Import Imports data from file into data tree
 	Import *ImportOpSpec `json:"import,omitempty" yaml:"import,omitempty"`
+
+	// JsonSchema Parse JSON schema from provided file and set it into global data tree at given path.
+	// Schema is validated first, then it is stored in normalized form, where local references are expanded:
+	//  - every "$ref" that points into the same document ("#" or "#/..." JSON pointer) is replaced by content of referenced node, chained references are followed
+	//  - keywords placed next to "$ref" take precedence over those from referenced node, e.g. local "description" overrides referenced one
+	//  - recursive reference is expanded once, then it is left as "$ref"
+	//  - references to other documents, anchors ("#name"), unresolvable references and content of "const", "default", "enum" and "examples" are left untouched
+	//  - "$defs" are preserved (and expanded as well)
+	JsonSchema *JsonSchemaOpSpec `json:"jsonSchema,omitempty" yaml:"jsonSchema,omitempty"`
 
 	// Log LogOp just logs message to logger
 	Log *LogOpSpec `json:"log,omitempty" yaml:"log,omitempty"`
